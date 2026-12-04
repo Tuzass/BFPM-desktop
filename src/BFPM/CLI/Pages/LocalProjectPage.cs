@@ -487,6 +487,12 @@ Left/Right | Moves cursor");
 
                 if (optionIndex == 1) // upload
                 {
+                    if (currentUser.ID == 0)
+                    {
+                        PrintErrorMessage(errorMessageRow, "Local User can't upload projects!");
+                        continue;
+                    }
+
                     if (!await DomainService.IsProjectOwnedByUser(context, currentUser.ID, projectID))
                     {
                         throw new Services.Exceptions.UnauthorizedAccessException();
