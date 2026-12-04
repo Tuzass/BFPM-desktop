@@ -164,7 +164,7 @@ Left/Right | Moves cursor within field");
                         continue;
                     }
 
-                    if (await DomainService.IsTagDuplicate(context, projectID, name.Trim()))
+                    if (await DomainService.IsTagNameDuplicate(context, projectID, name.Trim()))
                     {
                         PrintErrorMessage($"Project already has a tag named '{name.Trim()}' (case-insensitive)!");
                         continue;

@@ -15,6 +15,9 @@ Type 'help' to see the available commands";
 
     public static async Task Run(string[] args)
     {
+        var contextFactory = new AppDbContextFactory();
+        await UserService.CreateLocalUser();
+
         HttpClient httpClient = new()
         {
             BaseAddress = new Uri("https://localhost:7035"),

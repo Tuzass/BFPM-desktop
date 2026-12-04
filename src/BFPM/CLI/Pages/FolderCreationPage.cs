@@ -194,7 +194,7 @@ Left/Right | Moves cursor within field");
                         continue;
                     }
 
-                    if (await DomainService.IsFolderDuplicate(context, currentUserID, fieldContents[0].Trim()))
+                    if (await DomainService.IsFolderNameDuplicate(context, currentUserID, fieldContents[0].Trim()))
                     {
                         PrintErrorMessage($"Current user already has a folder named '{fieldContents[0].Trim()}' (case-insensitive)!");
                         continue;

@@ -7,7 +7,7 @@ namespace Services;
 
 static public class UserService
 {
-    public static void CreateLocalUser()
+    public static async Task CreateLocalUser()
     {
         using (var context = AppDbContextFactory.CreateContext())
         {
@@ -21,7 +21,7 @@ static public class UserService
 
             User localUser = new(0, "Local User", "");
             context.Add(localUser);
-            context.SaveChanges();
+            await context.SaveChangesAsync();
         }
     }
 

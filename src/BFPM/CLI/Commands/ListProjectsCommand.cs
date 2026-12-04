@@ -22,14 +22,24 @@ public class ListProjectsCommand : ICommand
 
             if (projects.Count == 0)
             {
-                Console.WriteLine("The current user isn't assigned to any project");
+                Console.WriteLine("The current user isn't assigned to any projects");
                 return;
             }
 
-            Console.WriteLine("ID | Project Name"); // TODO: make it less ugly
+            int longestProjectIDLength = 0;
             foreach (var project in projects)
             {
-                Console.WriteLine($"{project.ID} | {project.Name}");
+                if (project.ID!.Value.ToString().Length > longestProjectIDLength)
+                {
+                    longestProjectIDLength = project.ID!.Value.ToString().Length;
+                }
+            }
+
+            string header = "ID".PadRight(longestProjectIDLength) + "| Project name";
+            Console.WriteLine(header);
+            foreach (var project in projects)
+            {
+                Console.WriteLine($"{project.ID!.Value.ToString().PadRight(longestProjectIDLength)} | {project.Name}");
             }
         }
     }

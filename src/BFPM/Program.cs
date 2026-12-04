@@ -10,8 +10,6 @@ sealed class Program
     [STAThread]
     public static async Task Main(string[] args)
     {
-        UserService.CreateLocalUser();
-
         if (args.Contains("--version"))
         {
             Console.WriteLine("BFPM 1.0.0");

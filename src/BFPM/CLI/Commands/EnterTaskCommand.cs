@@ -41,7 +41,7 @@ public class EnterTaskCommand : ICommand
 
             if (await DomainService.IsProjectLocal(context, task.ProjectID))
             {
-                logs = await LocalTaskPage.Run(context, _apiClient, TaskID);
+                logs = await LocalTaskPage.Run(context, TaskID);
             }
 
             else

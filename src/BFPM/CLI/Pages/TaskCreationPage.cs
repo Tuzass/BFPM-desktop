@@ -205,7 +205,7 @@ Left/Right | Moves cursor within field");
                         continue;
                     }
 
-                    if (await DomainService.IsTaskDuplicate(context, projectID, fieldContents[0].Trim()))
+                    if (await DomainService.IsTaskNameDuplicate(context, projectID, fieldContents[0].Trim()))
                     {
                         PrintErrorMessage($"Current user already has a task named '{fieldContents[0].Trim()}' (case-insensitive)!");
                         continue;
