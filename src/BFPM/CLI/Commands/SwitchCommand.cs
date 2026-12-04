@@ -41,6 +41,12 @@ public class SwitchCommand : ICommand
             
         }
 
+        if (users.Count == 0)
+        {
+            Console.WriteLine("No other users to select. Please try 'login' or 'register' instead.");
+            return;
+        }
+
         while (true)
         {
             var selectedUserID = await SwitchPage.Run(users, errorMessage);
