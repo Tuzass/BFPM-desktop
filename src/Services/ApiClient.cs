@@ -200,7 +200,7 @@ public class ApiClient
 
     private async Task<HttpResponseMessage> RegisterCore(RegisterRequest request, CancellationToken ct = default)
     {
-        using (var httpRequest = new HttpRequestMessage(HttpMethod.Post, "api/user"){Content = JsonContent.Create(request)})
+        using (var httpRequest = new HttpRequestMessage(HttpMethod.Post, "api/users"){Content = JsonContent.Create(request)})
         {
             return await SendAndTrack(httpRequest, ct);
         }
