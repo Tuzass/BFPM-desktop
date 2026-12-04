@@ -26,7 +26,7 @@ public class ListProjectsCommand : ICommand
                 return;
             }
 
-            int longestProjectIDLength = 0;
+            int longestProjectIDLength = 2;
             foreach (var project in projects)
             {
                 if (project.ID!.Value.ToString().Length > longestProjectIDLength)
@@ -35,7 +35,7 @@ public class ListProjectsCommand : ICommand
                 }
             }
 
-            string header = "ID".PadRight(longestProjectIDLength) + "| Project name";
+            string header = "ID".PadRight(longestProjectIDLength) + " | Project name";
             Console.WriteLine(header);
             foreach (var project in projects)
             {
