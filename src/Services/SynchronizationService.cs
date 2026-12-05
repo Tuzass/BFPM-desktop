@@ -371,7 +371,7 @@ public static class SynchronizationService
 
         foreach (var remoteProjectID in remoteProjectIDs)
         {
-            if (!await DomainService.DoesUserHaveAssociatedProject(context, userID, remoteProjectID))
+            if (!await DomainService.DoesUserHaveAssociatedRemoteProject(context, userID, remoteProjectID))
             {
                 missingProjectIDs.Add(remoteProjectID);
                 continue;
@@ -392,6 +392,7 @@ public static class SynchronizationService
         var missingProjects = await apiClient.GetProjectBatch(missingProjectIDs);
         foreach (var missingProject in missingProjects)
         {
+            Console.WriteLine($"{missingProject.ID}, {missingProject.Name}");
             await StoreRemoteProject(context, userID, missingProject);
         }
 

@@ -1,4 +1,6 @@
 ﻿using System.Net.Http.Json;
+using System.Text.Json;
+using System.Text.Json.Serialization;
 using Domain.Entities;
 using Domain.Enums;
 using Infrastructure.Entities;
@@ -19,6 +21,15 @@ public class ApiClient
     private readonly TokenStore _tokenStore = null!;
     private readonly HttpClient _httpClient = null!;
     private readonly SemaphoreSlim _refreshLock = null!;
+
+    private static readonly JsonSerializerOptions JsonOptions = new()
+    {
+        PropertyNameCaseInsensitive = true,
+        Converters =
+        {
+            new JsonStringEnumConverter()
+        }
+    };
 
     public ApiClient(HttpClient httpClient)
     {
@@ -818,7 +829,7 @@ public class ApiClient
                     }
                 }
 
-                var projectResponse = await response.Content.ReadFromJsonAsync<FullProjectResponse>(cancellationToken: ct);
+                var projectResponse = await response.Content.ReadFromJsonAsync<FullProjectResponse>(JsonOptions, cancellationToken: ct);
 
                 if (projectResponse is null)
                 {
@@ -876,35 +887,48 @@ public class ApiClient
     public async Task<List<FullProjectResponse>> GetProjectBatch(List<int> projectIDs, CancellationToken ct = default)
     {
         await _refreshLock.WaitAsync(ct);
-        List<List<int>> batches = projectIDs.Chunk(100).Select(c => c.ToList()).ToList();
 
         try
         {
-            GetProjectBatchRequest request = new(projectIDs);
-            using (var response = await GetProjectBatchCore(request, ct))
+            List<FullProjectResponse> projectResponses = [];
+
+            foreach (var batch in projectIDs.Chunk(100))
             {
-                if (response.StatusCode == System.Net.HttpStatusCode.BadRequest
-                 || response.StatusCode == System.Net.HttpStatusCode.Unauthorized)
+                Console.WriteLine($"Batch IDs: {String.Join(", ", batch.ToList())}");
+                GetProjectBatchRequest request = new(batch.ToList());
+                
+                using (var response = await GetProjectBatchCore(request, ct))
                 {
-                    throw new Services.Exceptions.UnauthorizedAccessException();
+                    if (response.StatusCode == System.Net.HttpStatusCode.BadRequest
+                    || response.StatusCode == System.Net.HttpStatusCode.Unauthorized)
+                    {
+                        throw new Services.Exceptions.UnauthorizedAccessException();
+                    }
+
+                    if (response.StatusCode == System.Net.HttpStatusCode.InternalServerError
+                    || response.StatusCode == System.Net.HttpStatusCode.BadGateway
+                    || response.StatusCode == System.Net.HttpStatusCode.ServiceUnavailable)
+                    {
+                        throw new ServerUnavailableException();
+                    }
+
+                    if (!response.IsSuccessStatusCode)
+                    {
+                        throw new HttpRequestException($"Unexpected response from server: {response.StatusCode}");
+                    }
+
+                    var batchResponses = await response.Content.ReadFromJsonAsync<List<FullProjectResponse>>(JsonOptions, cancellationToken: ct);
+
+                    if (batchResponses is null)
+                    {
+                        throw new InvalidOperationException("Projects not found in HTTP response");
+                    }
+
+                    projectResponses.AddRange(batchResponses);
                 }
-
-                if (response.StatusCode == System.Net.HttpStatusCode.InternalServerError
-                 || response.StatusCode == System.Net.HttpStatusCode.BadGateway
-                 || response.StatusCode == System.Net.HttpStatusCode.ServiceUnavailable)
-                {
-                    throw new ServerUnavailableException();
-                }
-
-                var projectResponses = await response.Content.ReadFromJsonAsync<List<FullProjectResponse>>(cancellationToken: ct);
-
-                if (projectResponses is null)
-                {
-                    throw new InvalidOperationException("Projects not found in HTTP response");
-                }
-
-                return projectResponses;
             }
+
+            return projectResponses;
         }
         
         finally

@@ -65,7 +65,7 @@ public static class DomainService
             .AnyAsync(t => t.ID != tagID && t.ProjectID == projectID && t.Name == tagName);
     }
 
-    public static async Task<bool> DoesUserHaveAssociatedProject(AppDbContext context, int userID, int remoteID)
+    public static async Task<bool> DoesUserHaveAssociatedRemoteProject(AppDbContext context, int userID, int remoteID)
     {
         return await context.Projects
             .AnyAsync(p => p.AssignedUserID == userID && p.RemoteID == remoteID);
